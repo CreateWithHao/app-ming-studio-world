@@ -154,7 +154,10 @@
     index = 0,
     expanded = false,
     errorKey = '';
+  let manualOrder = false;
   function syncNameFields() {
+    if (!manualOrder && !$('name').value && !$('family-name').value)
+      $('name-format').value = lang ? 'family-first' : 'given-first';
     const order = $('name-format').value;
     const family = $('family-field');
     const single = $('single').checked;
@@ -171,6 +174,7 @@
     for (const button of document.querySelectorAll('.examples button')) {
       button.textContent = originalDisplayName({
         order: single ? 'single' : order,
+        manualOrder,
         name: button.dataset.given,
         familyName: button.dataset.family,
       });
@@ -178,19 +182,12 @@
   }
   function originalDisplayName(input) {
     if (input.order === 'single') return input.name;
-    const parts =
-      input.order === 'family-first'
-        ? [input.familyName, input.name]
-        : [input.name, input.familyName];
-    return parts.join(
-      parts.every((part) =>
-        /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+$/u.test(
-          part,
-        ),
-      )
-        ? ''
-        : ' ',
+    const parts = [input.name, input.familyName];
+    const joined = parts.every((part) =>
+      /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+$/u.test(part),
     );
+    if (input.manualOrder ? input.order === 'family-first' : joined) parts.reverse();
+    return parts.join(joined ? '' : ' ');
   }
   function clearError() {
     $('error').textContent = '';
@@ -207,7 +204,10 @@
     }
   }
   $('single').addEventListener('change', syncNameFields);
-  $('name-format').addEventListener('change', syncNameFields);
+  $('name-format').addEventListener('change', () => {
+    manualOrder = true;
+    syncNameFields();
+  });
   $('name-form').addEventListener('input', clearError);
   const langName = (code) => NameLanguages[code][lang];
   const displayName = () => {
@@ -583,6 +583,7 @@
     const single = $('single').checked;
     const next = {
       order: single ? 'single' : $('name-format').value,
+      manualOrder,
       familyName: single ? '' : $('family-name').value.trim(),
       familyPronunciation: single ? '' : $('family-reading').value.trim(),
       name: $('name').value.trim(),
