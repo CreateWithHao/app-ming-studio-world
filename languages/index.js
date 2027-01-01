@@ -1,4 +1,4 @@
-// Display labels are separate from the two interface languages. The last column
+// Each entry has English, Chinese and native labels. The last column
 // is a short introduction using the chosen name, without the original surname.
 globalThis.WorldNames = Object.create(null);
 globalThis.NameLanguages = {

@@ -147,7 +147,7 @@
       const { profile, association, reading } = source;
       const sound = sounds(reading);
       if (input.pronunciation && !sound) return { error: 'pronunciation' };
-      const tags = input.meaning ? NameEngine.semanticTags(input.meaning) :
+      const tags = input.meaning ? NameEngine.semanticTags(input.meaning, input.locale) :
         profile?.tags.length ? profile.tags : association?.tags || [];
       const matchGender = input.gender === 'neutral' ? '' : input.gender[0];
       const rows = catalog.get(code).filter((r) => !matchGender || r.gender === matchGender || r.gender === 'u');

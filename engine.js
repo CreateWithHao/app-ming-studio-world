@@ -506,10 +506,14 @@
     flower: 'flor fleur fiore blume цветок 花 꽃 زهرة फूल',
     sea: 'mar mer mare meer море 海 바다 بحر समुद्र',
   };
-  function semanticTags(text) {
+  function semanticTags(text, locale) {
+    const labels = globalThis.PageText?.[locale];
+    const terms = labels && text.normalize('NFC').toLocaleLowerCase(locale)
+      .split(/[,，、·،]+/).map(value => value.trim());
     const words = plain(text).match(/[a-z]+/g) || [];
     const hints = text.toLowerCase().normalize('NFC').split(/[\s,，、]+/);
     return Object.keys(meanings).filter((tag) =>
+      (labels && terms.includes(labels[tag].normalize('NFC').toLocaleLowerCase(locale))) ||
       otherMeanings[tag]?.split(' ').some((term) => hints.includes(term)) ||
       meanings[tag]
         .split(' ')
@@ -754,6 +758,7 @@
     order = '',
     focus = 'balanced',
     association,
+    locale,
     meaning = '',
     trait = '',
   } = {}) {
@@ -795,7 +800,7 @@
     if (!parts.length || !parts.every((p) => /[aeiouy]/.test(p)))
       return { ...output, error: 'pronunciation' };
 
-    const tags = userMeaning ? semanticTags(userMeaning) :
+    const tags = userMeaning ? semanticTags(userMeaning, locale) :
       entry?.tags.length ? entry.tags : association?.tags || [];
     const priorities = focus === 'meaning' && trait ? [...tags, trait] : tags;
 

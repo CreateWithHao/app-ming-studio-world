@@ -22,20 +22,23 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='5' fill='%23354749'/%3E%3Ctext x='24' y='37' font-size='36' text-anchor='middle' fill='%23fffbf2'%3EM%3C/text%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="style.css?v=world-3" />
-    <script defer src="photos.js?v=world-3"></script>
-    <script defer src="background.js?v=world-3"></script>
-    <script defer src="profiles.js?v=world-3"></script>
-    <script defer src="english-readings.js?v=world-3"></script>
-    <script defer src="engine.js?v=world-3"></script>
-    <script defer src="vendor/any-ascii.js?v=world-3"></script>
-    <script defer src="languages/index.js?v=world-3"></script>
-    <script defer src="languages/asia.js?v=world-3"></script>
-    <script defer src="languages/africa.js?v=world-3"></script>
-    <script defer src="languages/europe.js?v=world-3"></script>
-    <script defer src="world.js?v=world-3"></script>
-    <script defer src="name-card.js?v=world-3"></script>
-    <script defer src="app.js?v=world-4"></script>
+    <link rel="stylesheet" href="style.css?v=world-5" />
+    <script defer src="photos.js?v=world-5"></script>
+    <script defer src="scenes.js?v=world-5"></script>
+    <script defer src="languages/display.js?v=world-5"></script>
+    <script defer src="languages/ui.js?v=world-5"></script>
+    <script defer src="background.js?v=world-5"></script>
+    <script defer src="profiles.js?v=world-5"></script>
+    <script defer src="english-readings.js?v=world-5"></script>
+    <script defer src="engine.js?v=world-5"></script>
+    <script defer src="vendor/any-ascii.js?v=world-5"></script>
+    <script defer src="languages/index.js?v=world-5"></script>
+    <script defer src="languages/asia.js?v=world-5"></script>
+    <script defer src="languages/africa.js?v=world-5"></script>
+    <script defer src="languages/europe.js?v=world-5"></script>
+    <script defer src="world.js?v=world-5"></script>
+    <script defer src="name-card.js?v=world-5"></script>
+    <script defer src="app.js?v=world-5"></script>
   </head>
   <body id="top">
     <div class="surround" aria-hidden="true">
@@ -116,9 +119,9 @@
           <svg class="icon"><use href="#info" /></svg
           ><span data-t="how">How it works</span>
         </button>
-        <button type="button" id="lang">
+        <button type="button" id="lang" data-picker aria-haspopup="dialog" aria-controls="languages">
           <svg class="icon"><use href="#globe" /></svg
-          ><span lang="zh-Hans">中文</span>
+          ><span>EN</span>
         </button>
       </div>
     </header>

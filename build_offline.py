@@ -24,8 +24,8 @@ def build():
     for src in re.findall(script_tag, page):
         name = src.partition('?')[0]
         script = (ROOT / name).read_text()
-        if name == 'photos.js':
-            script = re.sub(r"""(['"])(photos/[a-z0-9_-]+\.webp)\1""",
+        if name in ('photos.js', 'scenes.js'):
+            script = re.sub(r"""(['"])((?:photos|scenes)/[a-z0-9_-]+\.webp)\1""",
                             lambda m: '"' + embedded(m[2], 'image/webp') + '"', script)
         scripts.append('<script>' + script + '</script>')
     page = re.sub(r'[ \t]*' + script_tag + r'\n?', '', page)

@@ -1240,3 +1240,69 @@ dialog a {
   .bar,footer { padding-block: 8px; }
   #source-fields input { font-size: 24px; }
 }
+
+/* Keep the masthead and gallery controls in their physical corners. */
+.bar, .gallery-controls { direction: ltr; }
+#lang { min-width: 48px; }
+#lang span { font-variant-numeric: tabular-nums; }
+#lang .icon { display: block; }
+.language-grid button, .char-row, .card-actions button, #scene-caption {
+  overflow-wrap: anywhere;
+}
+.language-grid button, #reason, #name-form, #scene-credit-trigger { text-align: start; }
+.language-grid button span { min-width: 0; }
+.localized .edition, .localized #language-options h3 { letter-spacing: .06em; }
+.localized .cover-title { white-space: normal; line-height: 1.13; }
+.localized .cover-title > span { display: block; font-size: .7em; text-wrap: balance; }
+.localized #target, #target-title { min-width: 0; max-width: 100%; }
+#target-title { overflow-wrap: anywhere; white-space: normal; }
+.localized .single-option { white-space: normal; max-width: 48%; line-height: 1.35; }
+#single { flex-shrink: 0; }
+.localized #tuning summary { gap: 8px; }
+.localized .card-toolbar, .localized .card-actions, .localized #match-controls {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.localized #match-controls { max-width: 100%; }
+.localized .card-actions button { min-width: 0; }
+.localized .notes summary { justify-content: space-between; }
+.localized .cover-title:where(:lang(ja),:lang(ko),:lang(th),:lang(he),:lang(ur),:lang(ar),:lang(fa)) {
+  line-height: 1.32;
+  letter-spacing: normal;
+}
+.localized :is(.cover-title, .edition, #picker-title, #method-title) { overflow-wrap: anywhere; }
+.localized #target-title:where(:lang(ja),:lang(ko),:lang(th),:lang(ar),:lang(he),:lang(ur),:lang(fa)) { font-style: normal; }
+.localized #languages .dialog-head h2 { font-size: clamp(22px,6.7vw,34px); line-height: 1.3; }
+[dir=rtl] #gender { padding-inline: 0 25px; }
+[dir=rtl] .gender-line .icon { right: auto; left: 0; }
+[dir=rtl] #tuning > summary .icon { margin-inline: auto 0; }
+[dir=rtl] #target .stroke { left: auto; right: 1%; }
+[dir=rtl] .generate .icon { transform: rotate(180deg); }
+[dir=rtl] #languages .dialog-head button { margin-inline: 0 -10px; }
+[dir=rtl] .extra small { float: left; }
+[dir=rtl] #scene-byline { direction: ltr; text-align: right; }
+@media (max-width: 780px) {
+  .localized .edition { white-space: normal; }
+  .localized .bar :is(#card-tab,#create-tab) {
+    white-space: normal;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+  .localized .cover-title { font-size: min(12.8vw,70px); }
+  .localized .cover-title.long-title #target { font-size: .72em; }
+  .localized .cover-title > span { margin-bottom: .12em; }
+  .localized #reason > summary { font-size: 22px; line-height: 1.35; }
+  .localized .card-actions { column-gap: 13px; }
+  .localized .char-row p { font-size: 14px; }
+  .localized .extra small { display: none; }
+}
+@media (max-width:365px) {
+  .localized .bar { gap: 9px; }
+  .localized .bar :is(#card-tab,#create-tab) span { display: none; }
+  .localized .bar :is(#card-tab,#create-tab) .icon { display: block; }
+  .localized #gender { font-size: 13px; }
+}
+[dir=rtl] .breakdown { flex-direction: row-reverse; }
+.localized .edition::before, .localized .edition::after { flex-shrink: 1; }
+.localized .edition .seal { flex-shrink: 0; }
+.localized .hint:empty { display: none; }

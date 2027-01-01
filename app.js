@@ -2,6 +2,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const strings = {
+    page: ['Page language', '界面语言'],
     brand: ['Ming Studio', '名笺'],
     create: ['Edit name', '修改原名'],
     back: ['Create a name', '起名'],
@@ -25,7 +26,7 @@
     how: ['How it works', '取名方法'],
     title: ['Your name, in', '为你取个'],
     edition: ['World edition · 50 languages', '世界版 · 50 种语言'],
-    picker: ['Choose a language', '选择取名语言'],
+    picker: ['Name language', '选择取名语言'],
     search: ['Search in English or the local script', '搜索中文、英文或当地语言'],
     noLanguage: ['No match. Try the English or local language name.', '没有匹配的语言，试试中文或英文名称。'],
     featured: ['Start here', '常用语言'],
@@ -120,11 +121,29 @@
     selection: ['Selected name', '当前姓名'],
     close: ['Close', '关闭'],
   };
-  let lang = 0;
+  let ui = 'en';
   try {
-    lang = localStorage.getItem('ming-world-ui') === 'zh' ? 1 : 0;
+    const saved = localStorage.getItem('ming-world-ui');
+    if (Object.hasOwn(NameLanguages, saved)) ui = saved;
   } catch {}
-  const t = (key) => strings[key][lang];
+  let lang, local, pagePicker;
+  function setLocale() {
+    lang = Number(ui === 'zh');
+    const row = PageText[ui];
+    local = row && {
+      ...row, brand: 'Ming Studio',
+      givenFirst: row.personal + ' · ' + row.familyLabel,
+      familyFirst: row.familyLabel + ' · ' + row.personal,
+      nameError: row.personal + ' · ' + row.required, familyError: row.familyLabel + ' · ' + row.required,
+      genderError: row.selectGender, familyPronError: row.pronError, genderLabel: row.selectGender,
+      results: row.search, featured: row.picker, back: row.generate, familySpelling: row.familyPronLabel,
+      priority: row.tune, choices: row.cardTab, ready: row.cardTab, share: row.save, shared: row.saved,
+      manualCopy: row.copy + ' · ', for: '', forEnd: '', copyIntro: row.copy, hearIntro: row.hear,
+      pronHint: '', surname: row.familyLabel,
+    };
+  }
+  setLocale();
+  const t = (key) => local ? local[key] : strings[key][lang];
   const svg = (id) =>
     '<svg class="icon" aria-hidden="true"><use href="#' + id + '"/></svg>';
   const esc = (value) =>
@@ -157,7 +176,7 @@
   let manualOrder = false;
   function syncNameFields() {
     if (!manualOrder && !$('name').value && !$('family-name').value)
-      $('name-format').value = lang ? 'family-first' : 'given-first';
+      $('name-format').value = ['zh', 'ja', 'ko', 'hu', 'vi'].includes(ui) ? 'family-first' : 'given-first';
     const order = $('name-format').value;
     const family = $('family-field');
     const single = $('single').checked;
@@ -209,7 +228,7 @@
     syncNameFields();
   });
   $('name-form').addEventListener('input', clearError);
-  const langName = (code) => NameLanguages[code][lang];
+  const langName = (code) => LanguageLabels[ui]?.[code] || NameLanguages[code][lang];
   const displayName = () => {
     if (!lang) return langName(target);
     const short = { en: '英文', ja: '日文', ko: '韩文', fr: '法文', es: '西班牙文', de: '德文', ru: '俄文', it: '意大利文' };
@@ -222,10 +241,10 @@
     $('target').setAttribute('aria-label', title + ' · ' + t('picker'));
     $('card-language').querySelector('span').textContent = langName(target);
     $('card-language').setAttribute('aria-label', langName(target) + ' · ' + t('picker'));
-    $('generate-label').textContent = lang ? '寻找我的' + title : 'Find my ' + title + ' name';
+    $('generate-label').textContent = local ? t('generate') : lang ? '寻找我的' + title : 'Find my ' + title + ' name';
     $('family-help').hidden = $('single').checked;
     $('family-help').querySelector('label').textContent = t(target === 'zh' ? 'familyPronLabel' : 'familySpelling');
-    $('family-reading').placeholder = target === 'zh' ? (lang ? '例如 tah-nah-kah' : 'e.g. tah-nah-kah') : (lang ? '例如 Zhang' : 'e.g. Zhang');
+    $('family-reading').placeholder = target === 'zh' ? 'tah-nah-kah' : 'Zhang';
   }
 
   const aliases = {
@@ -241,27 +260,32 @@
   function listLanguages() {
     const query = normalize($('search-language').value);
     const codes = Object.keys(NameLanguages);
+    const active = pagePicker ? ui : target;
     const selected = codes.filter((code) =>
-      [code, ...NameLanguages[code].slice(0, 3), aliases[code] || ''].some((word) => normalize(word).includes(query)));
-    const sorted = (a, b) => langName(a).localeCompare(langName(b), lang ? 'zh' : 'en');
+      [code, langName(code), ...NameLanguages[code].slice(0, 3), aliases[code] || ''].some((word) => normalize(word).includes(query)));
+    const sorted = (a, b) => langName(a).localeCompare(langName(b), ui);
     const group = (ids, title) => {
       if (!ids.length) return '';
       return `<h3>${title}</h3><div class="language-grid">` + ids.map((code) => {
         const native = NameLanguages[code][2];
-        const subtitle = native === langName(code) ? NameLanguages[code][1-lang] : native;
-        return `<button type="button" data-code="${code}" aria-pressed="${code === target}">
-          <span>${langName(code)}<small><bdi>${subtitle}</bdi></small></span>${code === target ? svg('tick') : ''}
+        const label = pagePicker ? native : langName(code);
+        let subtitle = pagePicker ? langName(code) : native;
+        if (normalize(subtitle) === normalize(label)) subtitle = NameLanguages[code][code === 'en' ? 1 : 0];
+        return `<button type="button" data-code="${code}" aria-pressed="${code === active}">
+          <span><bdi>${label}</bdi><small><bdi>${subtitle}</bdi></small></span>${code === active ? svg('tick') : ''}
         </button>`;
       }).join('') + '</div>';
     };
-    const featured = codes.slice(0, 8);
+    const featured = pagePicker ? [ui, ...codes.filter(c => c !== ui).slice(0,7)] : codes.slice(0,8);
     $('language-options').innerHTML = query
       ? group(selected.sort((a,b) => Number(b === query) - Number(a === query) || sorted(a,b)), t('results')) || `<p role="status">${t('noLanguage')}</p>`
-      : group(featured, t('featured')) + group(codes.slice(8).sort(sorted), t('others'));
+      : group(featured, pagePicker ? 'Ming Studio · 50' : t('featured')) + group(codes.filter(c => !featured.includes(c)).sort(sorted), t('others'));
     $('language-options').scrollTop = 0;
   }
   for (const trigger of document.querySelectorAll('[data-picker]')) {
     trigger.addEventListener('click', () => {
+      pagePicker = trigger.id === 'lang';
+      $('picker-title').textContent = t(pagePicker ? 'page' : 'picker');
       $('search-language').value = '';
       listLanguages();
       $('languages').showModal();
@@ -281,6 +305,14 @@
     const code = event.target.closest('[data-code]')?.dataset.code;
     if (!code) return;
     $('languages').close();
+    if (pagePicker) {
+      if (ui === code) return;
+      ui = code;
+      try { localStorage.setItem('ming-world-ui', ui); } catch {}
+      setLocale();
+      updateLanguage();
+      return;
+    }
     if (code === target) return;
     target = code;
     clearError();
@@ -294,36 +326,64 @@
     event.target.focus({ preventScroll: true });
   });
 
+  function updateEditButton() {
+    const label = t(example ? 'back' : 'create');
+    $('create-tab').querySelector('span').textContent = label;
+    $('create-tab').setAttribute('aria-label', label);
+  }
+
   function updateLanguage() {
-    document.documentElement.lang = lang ? 'zh-Hans' : 'en';
+    document.documentElement.lang = lang ? 'zh-Hans' : ui;
+    document.documentElement.dir = WorldEngine.rtl.has(ui) ? 'rtl' : 'ltr';
+    document.body.classList.toggle('localized', Boolean(local));
     document.title =
       t('brand') +
-      (lang ? ' · 世界版' : ' · World Edition');
+      ' · ' + t('edition');
     document
       .querySelectorAll('[data-t]')
       .forEach((el) => (el.textContent = t(el.dataset.t)));
-    $('lang').lastElementChild.textContent = lang ? 'EN' : '中文';
-    $('lang').lastElementChild.lang = lang ? 'en' : 'zh-Hans';
-    $('lang').setAttribute(
-      'aria-label',
-      lang ? 'Switch to English' : '切换为中文',
-    );
-    $('create-tab').querySelector('span').textContent = t(
-      example ? 'back' : 'create',
-    );
+    $('lang').lastElementChild.textContent = lang ? '中文' : ui.toUpperCase();
+    $('lang').setAttribute('aria-label', t('page') + ' · ' + NameLanguages[ui][2]);
+    $('lang').title = t('page');
+    $('card-tab').setAttribute('aria-label', t('cardTab'));
+    updateEditButton();
     $('search-language').placeholder = t('search');
     $('search-language').setAttribute('aria-label', t('search'));
     $('dismiss-languages').setAttribute('aria-label', t('close'));
-    $('meaning').placeholder = lang
+    $('meaning').placeholder = local ? [t('wisdom'), t('light'), t('peace')].join(' · ') : lang
       ? '例如 智慧、光明、希望'
       : 'e.g. light, wisdom, or peace';
-    $('pronunciation').placeholder = lang ? '例如 so-fee-ah' : 'e.g. so-fee-ah';
+    $('pronunciation').placeholder = 'so-fee-ah';
     $('close').setAttribute('aria-label', t('close'));
     document.querySelector('.help').setAttribute('aria-label', t('how'));
     $('error').textContent = errorKey ? t(errorKey) : '';
     syncNameFields();
-    globalThis.MingBackground?.updateLanguage();
+    globalThis.MingBackground.updateLanguage(ui, local);
     if (!$('name-card').hidden) render();
+  }
+  // Outside the two full gloss languages, identify themes as associations.
+  // Keep the detailed Chinese and English dictionary text available separately.
+  function localReason(r) {
+    const given = request.order === 'single' ? 0 : 1;
+    const chinese = r.code === 'zh';
+    const word = (label, value) => value ? '<p>' + label + ' · <bdi>' + esc(value) + '</bdi></p>' : '';
+    const themes = (ch) => NameEngine.hanThemes(ch).map(t).filter(Boolean).slice(0, 2).join(' · ');
+    const gloss = chinese ? '<div class="breakdown">' + r.characters.map((c, i) =>
+      '<div class="char-row"><span class="char-badge" lang="zh-Hans">' + esc(c.hanzi) +
+      '</span><p>' + (i < given ? t('surname') : themes(c.hanzi) || esc(c.zh)) + '</p></div>').join('') + '</div>'
+      : word(t('association'), t(r.theme));
+    const matched = chinese ? r.meaningCharacters.join(' · ') : r.matchedMeaning && (r.echo || t(r.theme));
+    const sound = chinese ? r.soundPairs.slice(given && data.familyReadingSource !== 'hanzi' ? 1 : 0)
+      .map(p => p.from + ' → ' + p.to).join(' · ') :
+      r.score >= .45 ? data.pronunciation + ' → ' + (r.reading || r.name) : '';
+    const notes = chinese ? r.characters.slice(given).map(c => word(esc(c.hanzi), c.zh + ' · ' + c.en)).join('') :
+      word(esc(r.name), r.zh + ' · ' + r.en);
+    return gloss + word(t('bySound'), sound) + word(t('match'), matched) +
+      (r.matchedTrait ? word(t('traitLabel'), t(request.trait)) : '') +
+      (!matched && !r.matchedTrait ? '<p>' + t(sound ? 'unknown' : 'alternative') + '</p>' : '') +
+      (!chinese && given ? word(t('withFamily'), r.full) : '') +
+      '<details class="notes"><summary>' + t('details') + svg('chevron') + '</summary>' +
+      word(t('reading'), data.pronunciation) + notes + '</details>';
   }
   function chineseReason(r) {
     const single = request.order === 'single';
@@ -488,7 +548,7 @@
       <button type="button" id="expand-choices" aria-expanded="${expanded}" aria-controls="extra-choices">
         ${t(expanded ? 'fewer' : 'more')}${svg('chevron')}
       </button>
-      <div class="nameplate" aria-label="${esc(r.name)}">${plate}</div>
+      <div class="nameplate" dir="${direction()}" aria-label="${esc(r.name)}">${plate}</div>
       <h2 id="card-heading" class="card-caption">${title}<bdi>${esc(originalDisplayName(request))}</bdi>${example ? '' : t('forEnd')}</h2>
       <div class="card-actions">
         <button type="button" id="hear">${svg('sound')}${t('hear')}</button>
@@ -505,7 +565,7 @@
       </div>
       <details id="reason" open>
         <summary>${t('why')}${svg('chevron').replace('class="icon"', 'class="icon fold"')}</summary>
-        ${chinese ? chineseReason(r) : worldReason(r)}
+        ${local ? localReason(r) : chinese ? chineseReason(r) : worldReason(r)}
       </details>`;
     if (!chinese) {
       fitName();
@@ -530,9 +590,7 @@
     $('create-panel').hidden = card;
     $('name-card').hidden = !card;
     document.body.classList.toggle('showing-card', card);
-    $('create-tab').querySelector('span').textContent = t(
-      example ? 'back' : 'create',
-    );
+    updateEditButton();
     $(card ? 'name-card' : 'card-tab').focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
@@ -589,6 +647,7 @@
       name: $('name').value.trim(),
       gender: $('gender').value,
       pronunciation: $('pronunciation').value.trim(),
+      locale: ui,
       meaning: $('meaning').value.trim(),
       trait: $('trait').value,
       focus: 'balanced',
@@ -606,13 +665,6 @@
     clearError();
     if (!$('gender').value) $('gender').focus();
     else document.querySelector('.generate').focus();
-  });
-  $('lang').addEventListener('click', () => {
-    lang = 1 - lang;
-    try {
-      localStorage.setItem('ming-world-ui', lang ? 'zh' : 'en');
-    } catch {}
-    updateLanguage();
   });
   $('result').addEventListener('click', async (e) => {
     const button = e.target.closest('button');
@@ -687,18 +739,20 @@
   window.speechSynthesis?.getVoices();
 
   document.querySelector('[data-method]').addEventListener('click', () => {
-    const parts = lang ? [
-      ['先选一种语言', '点标题里的语言切换。默认取中文名，姓名卡上也能直接换语言。原名按自己的习惯填写，可用中间的箭头切换顺序。单名者请勾选「我只有一个名字」。'],
+    const parts = local ? [
+      [local.page, local.help1], [local.tune, local.help2], ['Ming Studio', local.help3],
+    ] : lang ? [
+      ['先选一种语言', '右上角的地球图标切换界面语言和背景。点标题切换取名语言。默认取中文名，姓名卡上也能直接换语言。原名按自己的习惯填写，可用中间的箭头切换顺序。单名者请勾选「我只有一个名字」。'],
       ['原音和寓意', '中文名用近音的姓和汉字组合，同时筛查部分普通话谐音。其他语言在当地使用的名字中匹配，保留你的姓或其拉丁拼写。可在「读音与寓意」中手动更正。'],
       ['怎样选择', '首选兼顾发音和联想。有对应的寓意时，可以调高原音或寓意的优先级。性别选项参考当地常见用法。选「不限」时优先展示中性名，也可能包含其他用法。读法与文化联想因人而异。'],
       ['把名字念出来', '点例句练习自我介绍。发音使用设备本地可用的语音，实际读法可能因方言或多音字不同。正式使用前，建议向熟悉当地语言的人确认。'],
-      ['关于名笺', '姓名在本机处理。外语名片只导出选中的名和释义，中文名片包含推荐的中文姓氏。底图为 99 幅以中国为主题的作品，点图注可查看授权。'],
+      ['关于名笺', '姓名在本机处理。外语名片只导出选中的名和释义，中文名片包含推荐的中文姓氏。背景随界面语言切换，点图注可查看授权。'],
     ] : [
-      ['Choose a language', 'Tap the language in the title or on a name card. Start in Chinese or try 49 other languages. Enter your names in either order. If you have a single name, check “I have one name”.'],
+      ['Choose a language', 'The globe changes the interface and scenery. Tap the title or the name card to change the naming language. Start in Chinese or try 49 other languages. Enter your names in either order. If you have a single name, check “I have one name”.'],
       ['Sound and meaning', 'For Chinese, we match the surname and combine characters by sound and meaning, screening for some awkward Mandarin homophones. Other languages use a curated list of given names with your surname or its Latin spelling. You can correct the reading and meaning.'],
       ['Make it yours', 'When we recognize a theme, you can favor sound or meaning. Gender reflects common usage. “No preference” favors shared names and can include other choices. Regional associations and readings vary.'],
       ['Try an introduction', 'Tap the sentence to hear it using an on-device voice where available. Speech may miss a name’s particular reading. Ask a speaker familiar with the local culture before adopting a name.'],
-      ['About this edition', 'Names are processed on your device. A saved card leaves off your original surname, except for a surname used in a Chinese name. Tap the caption to explore the 99 Chinese artworks and photographs and their licenses.'],
+      ['About this edition', 'Names are processed on your device. A saved card leaves off your original surname, except for a surname used in a Chinese name. Tap the caption to see the image credits and license.'],
     ];
     const base = 'https://github.com/CreateWithHao/app-ming-studio-world';
     $('method-body').innerHTML = parts.map(([h,p]) => `<h3>${h}</h3><p>${p}</p>`).join('') +

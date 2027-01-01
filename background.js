@@ -1,10 +1,5 @@
 (() => {
-  const photos = globalThis.MingPhotos;
-  if (!Array.isArray(photos) || !photos.length) return;
-
-  const byId = new Map(photos.map((photo) => [photo.id, photo]));
-  const catalog = [...byId.keys()].sort().join('|');
-  const key = 'ming-world-gallery-v1';
+  let photos, byId, catalog, key, labels, locale;
   const image = document.getElementById('scene-photo');
   const caption = document.getElementById('scene-caption');
   const credit = document.getElementById('photo-credit');
@@ -117,19 +112,31 @@
     return element;
   }
 
-  function updateLanguage() {
-    if (!current) return;
-    const zh = document.documentElement.lang.startsWith('zh');
+  function updateLanguage(code, text) {
+    if (code === locale) return;
+    locale = code;
+    labels = text;
+    photos = code === 'zh' ? MingPhotos : WorldScenes[code];
+    byId = new Map(photos.map(photo => [photo.id, photo]));
+    catalog = [...byId.keys()].sort().join('|');
+    key = 'ming-world-gallery-v1-' + code;
+    inMemory = { sequence: 0, order: [] };
+    current = null;
+    openScene();
+  }
+
+  function describe() {
+    const zh = locale === 'zh';
     const artwork = current.kind === 'artwork';
-    const title = zh ? current.zh : current.en;
+    const title = current.caption || (zh ? current.zh : current.en);
     const note = (zh ? current.noteZh : current.noteEn) || '';
     image.alt = note ? title + ' · ' + note : title;
     document
       .getElementById('scene-prev')
-      .setAttribute('aria-label', zh ? '上一幅' : 'Previous image');
+      .setAttribute('aria-label', labels?.prev || (zh ? '上一幅' : 'Previous image'));
     document
       .getElementById('scene-next')
-      .setAttribute('aria-label', zh ? '下一幅' : 'Next image');
+      .setAttribute('aria-label', labels?.next || (zh ? '下一幅' : 'Next image'));
     document.getElementById('scene-byline').textContent =
       zh && current.authorZh ? current.authorZh : current.author;
     caption.textContent = title;
@@ -137,13 +144,13 @@
     document.getElementById('full-scene-note').textContent = note;
     document
       .getElementById('photo-close')
-      .setAttribute('aria-label', zh ? '关闭图像' : 'Close image');
+      .setAttribute('aria-label', labels?.close || (zh ? '关闭图像' : 'Close image'));
     trigger.setAttribute(
       'aria-label',
-      zh ? '欣赏作品，' + title : 'Explore the image, ' + title,
+      (labels?.image || (zh ? '欣赏作品' : 'Image credits')) + ' · ' + title,
     );
     const heading = document.createElement('h3');
-    heading.textContent = artwork
+    heading.textContent = labels?.image || (artwork
       ? zh
         ? '馆藏图像'
         : 'Collection image'
@@ -153,7 +160,7 @@
           : 'Illustration'
         : zh
           ? '背景摄影'
-          : 'Cover photograph';
+          : 'Cover photograph');
     const attribution = document.createElement('p');
     attribution.append(
       link(current.title, current.source),
@@ -170,8 +177,7 @@
       : zh
         ? '图片已缩小并转为 WebP。'
         : 'Resized and converted to WebP. ';
-    changes.textContent =
-      preparation +
+    changes.textContent = labels?.edited || preparation +
       (zh
         ? '展示时按屏幕尺寸取景。图片沿用上述许可。'
         : 'The frame adapts to your screen. The image retains the license above.');
@@ -195,14 +201,13 @@
         const j = Math.floor(Math.random() * (i + 1));
         [order[i], order[j]] = [order[j], order[i]];
       }
-      const covers = new Set(
-        openings.map((group) =>
-          order.find((id) => group.includes(id) && id !== saved.last),
-        ),
-      );
-      order = order
-        .filter((id) => covers.has(id))
-        .concat(order.filter((id) => !covers.has(id)));
+      if (locale === 'zh') {
+        const covers = new Set(openings.map(group =>
+          order.find(id => group.includes(id) && id !== saved.last)));
+        order = order.filter(id => covers.has(id)).concat(order.filter(id => !covers.has(id)));
+      } else if (order[0] === saved.last) {
+        order.push(order.shift());
+      }
       index = 0;
     } else {
       // A second tab may have moved the shared cursor since this page opened.
@@ -223,12 +228,13 @@
       number + '<span>/</span>' + photos.length;
     image.style.objectPosition = current.position || 'center';
     image.src = current.file;
-    updateLanguage();
+    describe();
     if (sceneDialog.open) displayArtwork();
   }
 
   function openScene(step = 0) {
-    const advance = () => rotate(step);
+    const requested = locale;
+    const advance = () => { if (requested === locale) rotate(step); };
     // Coordinate simultaneous opens in same-origin tabs when Web Locks is available.
     try {
       if (navigator.locks?.request) {
@@ -273,5 +279,4 @@
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) openScene();
   });
-  openScene();
 })();
