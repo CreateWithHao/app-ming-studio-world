@@ -1,5 +1,5 @@
 (() => {
-  let photos, byId, catalog, key, labels, locale;
+  let photos, byId, catalog, key, labels, target, ui;
   const image = document.getElementById('scene-photo');
   const caption = document.getElementById('scene-caption');
   const credit = document.getElementById('photo-credit');
@@ -112,10 +112,15 @@
     return element;
   }
 
-  function updateLanguage(code, text) {
-    if (code === locale) return;
-    locale = code;
+  function update(code, language, text) {
+    if (code === target && language === ui) return;
+    ui = language;
     labels = text;
+    if (code === target) {
+      if (current) describe();
+      return;
+    }
+    target = code;
     photos = code === 'zh' ? MingPhotos : WorldScenes[code];
     byId = new Map(photos.map(photo => [photo.id, photo]));
     catalog = [...byId.keys()].sort().join('|');
@@ -126,7 +131,7 @@
   }
 
   function describe() {
-    const zh = locale === 'zh';
+    const zh = ui === 'zh';
     const artwork = current.kind === 'artwork';
     const title = current.caption || (zh ? current.zh : current.en);
     const note = (zh ? current.noteZh : current.noteEn) || '';
@@ -177,7 +182,7 @@
       : zh
         ? '图片已缩小并转为 WebP。'
         : 'Resized and converted to WebP. ';
-    changes.textContent = labels?.edited || preparation +
+    changes.textContent = labels && !current.cropped ? labels.edited : preparation +
       (zh
         ? '展示时按屏幕尺寸取景。图片沿用上述许可。'
         : 'The frame adapts to your screen. The image retains the license above.');
@@ -201,7 +206,7 @@
         const j = Math.floor(Math.random() * (i + 1));
         [order[i], order[j]] = [order[j], order[i]];
       }
-      if (locale === 'zh') {
+      if (target === 'zh') {
         const covers = new Set(openings.map(group =>
           order.find(id => group.includes(id) && id !== saved.last)));
         order = order.filter(id => covers.has(id)).concat(order.filter(id => !covers.has(id)));
@@ -233,8 +238,8 @@
   }
 
   function openScene(step = 0) {
-    const requested = locale;
-    const advance = () => { if (requested === locale) rotate(step); };
+    const requested = target;
+    const advance = () => { if (requested === target) rotate(step); };
     // Coordinate simultaneous opens in same-origin tabs when Web Locks is available.
     try {
       if (navigator.locks?.request) {
@@ -275,7 +280,7 @@
     .getElementById('photo-close')
     .addEventListener('click', () => sceneDialog.close());
 
-  window.MingBackground = { updateLanguage };
+  window.MingBackground = { update };
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) openScene();
   });

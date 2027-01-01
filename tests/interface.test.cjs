@@ -24,7 +24,7 @@ test('page choices match the naming catalog, including translated name themes', 
   }
 });
 
-test('every page language has its own set of credited local backgrounds', () => {
+test('every naming language has its own set of credited local backgrounds', () => {
   assert.deepEqual([...Object.keys(WorldScenes), 'zh'].sort(), codes);
   const seen = new Set(MingPhotos.map(photo => photo.source));
   const hashes = new Set();

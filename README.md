@@ -4,7 +4,7 @@ CreateWithHao.com
 
 [Open the World Edition · 打开世界版](https://createwithhao.github.io/app-ming-studio-world/) · [Download for offline use · 下载离线版](https://github.com/CreateWithHao/app-ming-studio-world/raw/refs/heads/main/Ming-Studio-World.html) · [Original Chinese edition · 原版](https://createwithhao.github.io/app-ming-studio/)
 
-Find a name in **50 languages**, beginning with Chinese. Tap the underlined language to change it. Search in English, Chinese or the language’s own script. The globe in the upper right switches the page between the same **50 languages** and changes the scenery. It keeps the name you entered, your target language and the current selection. Your page language is remembered locally. The naming language starts in Chinese on a new visit.
+Find a name in **50 languages**, beginning with Chinese. Tap the underlined language to change the naming language and scenery. Search in English, Chinese or the language’s own script. The globe in the upper right switches the page between the same **50 languages**. It keeps your name, target language, current selection and background. Your page language is remembered locally. The naming language starts in Chinese on a new visit.
 
 Try **Sophia Taylor** with the female option. In Mandarin, the first suggestion is **戴思雅** (*Dài Sīyǎ*). On the card, switch to French and try saying *Bonjour, je m’appelle Sophie.* Switching back restores your choice for this session. For another example, enter **明月** as the given name and **王** as the surname. In English, **Luna Wang** carries over the image of the moon.
 
@@ -15,7 +15,7 @@ Try **Sophia Taylor** with the female option. In Mandarin, the first suggestion 
 
 ## 名笺世界版
 
-默认取中文名。点击标题中带下划线的语言，或在姓名卡上切换，便可把同一个原名放到不同语言里试一试。界面和取名都支持 50 种语言。右上角的地球按钮切换界面语言和背景，保留已填姓名、取名语言和当前选择。刷新后记住界面语言，取名语言默认回到中文。
+默认取中文名。点击标题中带下划线的语言，或在姓名卡上切换，便可把同一个原名放到不同语言里试一试。界面和取名都支持 50 种语言。背景随取名语言变化。右上角的地球按钮切换界面语言，保留已填姓名、取名语言、当前选择和背景。刷新后记住界面语言，取名语言默认回到中文。
 
 选择「女」，用 Sophia Taylor 可以得到「戴思雅」。切换到法语，可以试读 *Bonjour, je m’appelle Sophie.* 如果你的名字是「王明月」，试着把「明月」填入名、「王」填入姓，切换到英语。Luna Wang 把「月」的意象带到了另一个语言环境中。
 
@@ -50,9 +50,9 @@ python3 build_offline.py
 
 ## Credits · 素材署名
 
-The Chinese interface keeps its [99 images](photos.js). The other 49 languages have [111 photographs](scenes.js) of places connected with those languages. The scenes are a selection of places, and languages cross borders. Each language rotates separately. The corner caption opens a larger view with title, author, original file and license. Assets are bundled locally for offline use.
+Choosing a Chinese name draws from [99 images](photos.js). The other 49 languages have [111 photographs](scenes.js) of places connected with those languages. The scenes are a selection of places, and languages cross borders. Each language rotates separately. The corner caption opens a larger view with title, author, original file and license. Assets are bundled locally for offline use.
 
-中文界面保留原有的 [99 幅作品](photos.js)。其他 49 种界面共选入 [111 幅风景摄影](scenes.js)，每种语言 2 至 3 幅，独立轮换。例如英语界面有新西兰、加拿大与澳大利亚的风景。语言与地区的关联仅用于选景。点角落的图注可查看作者、原作和许可。所有图像都已打包进离线版。
+取中文名时使用原有的 [99 幅作品](photos.js)。其他 49 种取名语言共选入 [111 幅风景摄影](scenes.js)，每种语言 2 至 3 幅，独立轮换。例如取英文名时会看到新西兰、加拿大与澳大利亚的风景。语言与地区的关联仅用于选景。点角落的图注可查看作者、原作和许可。所有图像都已打包进离线版。
 
 The additional photographs come from Wikimedia Commons. Each entry in [the image credits](scenes.js) identifies the original file, author or required credit and license. The photographs were resized and converted to WebP, with framing adapted to the screen. Each distributed image retains the terms indicated on its own entry, including the same ShareAlike license where applicable. Public domain entries link to their source status. [Commons reuse guidance](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia).
 

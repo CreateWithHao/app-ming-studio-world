@@ -235,6 +235,7 @@
     return (short[target] || langName(target)) + '名';
   };
   function updateTarget() {
+    globalThis.MingBackground.update(target, ui, local);
     const title = displayName();
     $('target-title').textContent = title;
     $('cover-title').classList.toggle('long-title', title.length > (lang ? 4 : 8));
@@ -358,7 +359,6 @@
     document.querySelector('.help').setAttribute('aria-label', t('how'));
     $('error').textContent = errorKey ? t(errorKey) : '';
     syncNameFields();
-    globalThis.MingBackground.updateLanguage(ui, local);
     if (!$('name-card').hidden) render();
   }
   // Outside the two full gloss languages, identify themes as associations.
@@ -742,13 +742,13 @@
     const parts = local ? [
       [local.page, local.help1], [local.tune, local.help2], ['Ming Studio', local.help3],
     ] : lang ? [
-      ['先选一种语言', '右上角的地球图标切换界面语言和背景。点标题切换取名语言。默认取中文名，姓名卡上也能直接换语言。原名按自己的习惯填写，可用中间的箭头切换顺序。单名者请勾选「我只有一个名字」。'],
+      ['先选一种语言', '右上角的地球图标切换界面语言。点标题切换取名语言和背景。默认取中文名，姓名卡上也能直接换语言。原名按自己的习惯填写，可用中间的箭头切换顺序。单名者请勾选「我只有一个名字」。'],
       ['原音和寓意', '中文名用近音的姓和汉字组合，同时筛查部分普通话谐音。其他语言在当地使用的名字中匹配，保留你的姓或其拉丁拼写。可在「读音与寓意」中手动更正。'],
       ['怎样选择', '首选兼顾发音和联想。有对应的寓意时，可以调高原音或寓意的优先级。性别选项参考当地常见用法。选「不限」时优先展示中性名，也可能包含其他用法。读法与文化联想因人而异。'],
       ['把名字念出来', '点例句练习自我介绍。发音使用设备本地可用的语音，实际读法可能因方言或多音字不同。正式使用前，建议向熟悉当地语言的人确认。'],
-      ['关于名笺', '姓名在本机处理。外语名片只导出选中的名和释义，中文名片包含推荐的中文姓氏。背景随界面语言切换，点图注可查看授权。'],
+      ['关于名笺', '姓名在本机处理。外语名片只导出选中的名和释义，中文名片包含推荐的中文姓氏。背景随取名语言切换，点图注可查看授权。'],
     ] : [
-      ['Choose a language', 'The globe changes the interface and scenery. Tap the title or the name card to change the naming language. Start in Chinese or try 49 other languages. Enter your names in either order. If you have a single name, check “I have one name”.'],
+      ['Choose a language', 'The globe changes the interface language. Tap the title or the name card to change the naming language and scenery. Start in Chinese or try 49 other languages. Enter your names in either order. If you have a single name, check “I have one name”.'],
       ['Sound and meaning', 'For Chinese, we match the surname and combine characters by sound and meaning, screening for some awkward Mandarin homophones. Other languages use a curated list of given names with your surname or its Latin spelling. You can correct the reading and meaning.'],
       ['Make it yours', 'When we recognize a theme, you can favor sound or meaning. Gender reflects common usage. “No preference” favors shared names and can include other choices. Regional associations and readings vary.'],
       ['Try an introduction', 'Tap the sentence to hear it using an on-device voice where available. Speech may miss a name’s particular reading. Ask a speaker familiar with the local culture before adopting a name.'],
