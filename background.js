@@ -59,7 +59,9 @@
       'urban-husutong',
     ],
   ];
-  let current;
+  const surround = image.parentElement;
+  let current, pending;
+  let request = 0;
   let inMemory = { sequence: 0, order: [] };
 
   function readRotation() {
@@ -120,14 +122,14 @@
       if (current) describe();
       return;
     }
+    const switching = Boolean(target);
     target = code;
     photos = code === 'zh' ? MingPhotos : WorldScenes[code];
     byId = new Map(photos.map(photo => [photo.id, photo]));
     catalog = [...byId.keys()].sort().join('|');
     key = 'ming-world-gallery-v1-' + code;
     inMemory = { sequence: 0, order: [] };
-    current = null;
-    openScene();
+    openScene(0, switching);
   }
 
   function describe() {
@@ -189,7 +191,7 @@
     credit.replaceChildren(heading, attribution, changes);
   }
 
-  function rotate(step) {
+  function rotate(step, ticket, ready) {
     const saved = readRotation();
     let order = saved.order || [];
     let index = order.indexOf(saved.last);
@@ -216,17 +218,48 @@
       index = 0;
     } else {
       // A second tab may have moved the shared cursor since this page opened.
-      if (current && step) index = order.indexOf(current.id);
+      if (step && byId.has(pending?.id)) index = order.indexOf(pending.id);
       index = (index + (step || 1) + order.length) % order.length;
       if (order[index] === current?.id) index = (index + 1) % order.length;
     }
-    current = byId.get(order[index]);
+    pending = byId.get(order[index]);
     saveRotation({
-      last: current.id,
+      last: pending.id,
       order,
       catalog,
       sequence: saved.sequence + 1,
     });
+    // Release the cross-tab lock before waiting for the network.
+    reveal(order, index, ticket, ready);
+  }
+
+  async function reveal(order, index, ticket, ready) {
+    for (let tries = 0; tries < order.length; tries++) {
+      const next = new Image();
+      next.src = pending.file;
+      try {
+        await next.decode();
+      } catch {
+        if (ticket !== request) return;
+        index = (index + 1) % order.length;
+        pending = byId.get(order[index]);
+        continue;
+      }
+      await ready;
+      if (ticket !== request) return;
+      // If a file failed, resume after the photo actually shown.
+      if (tries && readRotation().sequence === inMemory.sequence) {
+        saveRotation({ ...inMemory, last: pending.id, sequence: inMemory.sequence + 1 });
+      }
+      current = pending;
+      showScene(index);
+      break;
+    }
+    surround.classList.remove('changing');
+    surround.removeAttribute('aria-busy');
+  }
+
+  function showScene(index) {
     document.body.classList.toggle('paper', paper.has(current.id));
     const number = String(index + 1).padStart(2, '0');
     document.getElementById('counter').innerHTML =
@@ -237,9 +270,13 @@
     if (sceneDialog.open) displayArtwork();
   }
 
-  function openScene(step = 0) {
-    const requested = target;
-    const advance = () => { if (requested === target) rotate(step); };
+  function openScene(step = 0, switching = false) {
+    const ticket = ++request;
+    surround.setAttribute('aria-busy', 'true');
+    const animate = switching && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (animate) surround.classList.add('changing');
+    const ready = animate ? new Promise(resolve => setTimeout(resolve, 300)) : null;
+    const advance = () => { if (ticket === request) rotate(step, ticket, ready); };
     // Coordinate simultaneous opens in same-origin tabs when Web Locks is available.
     try {
       if (navigator.locks?.request) {

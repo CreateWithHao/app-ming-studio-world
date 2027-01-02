@@ -50,9 +50,9 @@ python3 build_offline.py
 
 ## Credits · 素材署名
 
-Choosing a Chinese name draws from [99 images](photos.js). The other 49 languages have [111 photographs](scenes.js) of places connected with those languages. The scenes are a selection of places, and languages cross borders. Each language rotates separately. The corner caption opens a larger view with title, author, original file and license. Assets are bundled locally for offline use.
+Choosing a Chinese name draws from [99 images](photos.js). The other 49 languages have [490 photographs](scenes.js), 10 per language, of places connected with those languages. The scenes are a selection of places, and languages cross borders. Selecting a naming language starts a brief transition while its next image loads. Each gallery shuffles independently and avoids consecutive repeats. Switching the interface language leaves the scene in place. The corner caption opens a larger view with title, author, original file and license. Assets are bundled locally for offline use.
 
-取中文名时使用原有的 [99 幅作品](photos.js)。其他 49 种取名语言共选入 [111 幅风景摄影](scenes.js)，每种语言 2 至 3 幅，独立轮换。例如取英文名时会看到新西兰、加拿大与澳大利亚的风景。语言与地区的关联仅用于选景。点角落的图注可查看作者、原作和许可。所有图像都已打包进离线版。
+取中文名时使用原有的 [99 幅作品](photos.js)。其他 49 种取名语言共选入 [490 幅风景摄影](scenes.js)，每种语言 10 幅，各自随机轮换，避免连续重复。选定新的取名语言时立即开始过渡，图片加载完成后与图注一起显示。切换界面语言时背景保持不变。例如取英文名时会看到新西兰、加拿大与澳大利亚的风景。语言与地区的关联仅用于选景。点角落的图注可查看作者、原作和许可。所有图像都已打包进离线版。
 
 The additional photographs come from Wikimedia Commons. Each entry in [the image credits](scenes.js) identifies the original file, author or required credit and license. The photographs were resized and converted to WebP, with framing adapted to the screen. Each distributed image retains the terms indicated on its own entry, including the same ShareAlike license where applicable. Public domain entries link to their source status. [Commons reuse guidance](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia).
 

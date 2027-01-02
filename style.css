@@ -155,6 +155,33 @@ summary::-webkit-details-marker {
 }
 #scene-photo {
   object-fit: cover;
+  transition: opacity 550ms ease-out;
+}
+.surround.changing #scene-photo {
+  opacity: 0;
+  transition-duration: 300ms;
+}
+.surround::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 19% 25%, #efbf7fb3, transparent 34%),
+    radial-gradient(ellipse at 62% 59%, #75bdbadd, transparent 36%),
+    linear-gradient(135deg, #182f31, #546967 55%, #132721);
+  background-size: 160% 150%;
+}
+.paper .surround::before {
+  background-color: #efe6d3;
+  background-blend-mode: soft-light;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .surround.changing::before {
+    animation: drifting-light 2.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes drifting-light {
+  to { background-position: 100% 100%, 80% 45%, 100% 50%; }
 }
 .surround::after {
   content: '';

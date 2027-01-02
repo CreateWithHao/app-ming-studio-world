@@ -30,7 +30,7 @@ test('every naming language has its own set of credited local backgrounds', () =
   const hashes = new Set();
   const dir = join(__dirname, '..', 'scenes');
   for (const [code, photos] of Object.entries(WorldScenes)) {
-    assert.ok(photos.length >= 2, code);
+    assert.equal(photos.length, 10, code);
     for (const photo of photos) {
       assert.ok(photo.id.startsWith(code));
       assert.equal(photo.file, 'scenes/' + photo.id + '.webp');
